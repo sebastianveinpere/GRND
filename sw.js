@@ -1,6 +1,6 @@
 // GRND service worker: keeps the app working offline.
 // Bump VERSION whenever app files change so phones pick up the new version.
-const VERSION = 'grnd-v1.0.0';
+const VERSION = 'grnd-v1.1.0';
 const FILES = ['./', './index.html', './styles.css', './app.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'];
 

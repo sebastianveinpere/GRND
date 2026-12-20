@@ -70,8 +70,10 @@
     planDay: todayKey(), newTask: '', newTime: '',
     hPer: 'week', gPer: 'month', openGoals: {}, stepDraft: {}, newGoal: '',
     newWish: { name: '', price: '', img: '' }, ob: { kcal: '2100', protein: '140', weight: '', now: '' },
-    modal: null, sg: null
+    modal: null, sg: null, jo: null, popId: null, enterNow: true
   };
+  const rv = k => U.jo === k ? ' reveal' : '';
+  const buzz = () => { try { navigator.vibrate && navigator.vibrate(8); } catch (e) { } };
 
   /* ---------- toast ---------- */
   const toastEl = document.getElementById('toast');
@@ -118,7 +120,7 @@
     }
     const sum = ['gym', 'run', 'walk', 'rest'].filter(x => counts[x]).map(x => ACT[x][0] + ' ' + counts[x]).concat(Object.keys(customs).map(t => t + ' ' + customs[t].n)).join(' · ');
     const leg = ['gym', 'run', 'walk', 'rest'].map(x => `<span><i style="background:${ACT[x][1]}"></i>${ACT[x][0]}</span>`).join('') + Object.keys(customs).map(t => `<span><i style="background:${customs[t].c}"></i>${esc(t)}</span>`).join('');
-    return `<section class="card sec" style="margin-top:0;margin-bottom:12px">
+    return `<section class="card sec${rv('cal')}" style="margin-top:0;margin-bottom:12px">
       <div class="between" style="margin-bottom:10px"><button class="icon-btn" style="background:var(--field)" data-a="calMonth" data-d="-1" aria-label="Previous month">${ICON.back}</button>
       <span class="b">${MONTHS[mo - 1]} ${y}</span><button class="icon-btn" style="background:var(--field)" data-a="calMonth" data-d="1" aria-label="Next month">${ICON.next}</button></div>
       <div class="cal" style="margin-bottom:6px">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(w => `<span class="wd">${w}</span>`).join('')}</div>
@@ -143,7 +145,7 @@
       const style = (on ? `background:${c[0]};color:${c[1]};box-shadow:none` : '') + (a === 'rest' ? ';grid-column:span 2' : '');
       return `<button class="chip" data-a="toggleAct" data-act="${a}" aria-pressed="${on}" style="${style}"><span class="dot" style="background:${on ? c[0] : ACT[a][1]};${on ? 'box-shadow:0 0 0 2px ' + c[1] : ''}"></span><span>${esc(on ? nm(k, a) : ACT[a][0])}</span></button>`;
     }).join('');
-    const other = U.otherOpen ? `<div class="col" style="background:var(--field);border-radius:16px;padding:14px">
+    const other = U.otherOpen ? `<div class="col${rv('other')}" style="background:var(--field);border-radius:16px;padding:14px">
         <label class="lbl" for="other-name" style="margin:0;color:var(--ink);font-size:14px">What workout?</label>
         <input id="other-name" class="field" style="background:var(--card)" data-in="otherDraft" value="${esc(U.otherDraft)}" placeholder="e.g. padel, tennis, golf, swimming" maxlength="40">
         <span class="small b mute">Pick a color</span>
@@ -179,7 +181,7 @@
         </div>
         <div class="ring"><svg width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="${pct}% of calorie goal">
           <circle cx="64" cy="64" r="52" fill="none" stroke="#2A2B31" stroke-width="14"/>
-          <circle cx="64" cy="64" r="52" fill="none" stroke="${ring}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${len.toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 64 64)"/></svg>
+          <circle class="ring-arc" cx="64" cy="64" r="52" fill="none" stroke="${ring}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${len.toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 64 64)"/></svg>
           <div class="in"><span style="font-size:26px;font-weight:800;color:${ring}">${pct}%</span><span class="small mute b" style="font-weight:600">of goal</span></div></div>
       </section>
       <section class="grid3" style="margin-top:12px">
@@ -192,14 +194,14 @@
           <span class="eyebrow">${k === todayKey() ? 'Today’s workout' : 'Workout'}</span>
           <span class="row" style="gap:8px"><span class="small b" style="color:${cur.includes('rest') ? '#CBD5E1' : cur.length ? '#22C55E' : '#8B8D97'}">${esc(actNote)}</span><span class="chev ${U.workOpen ? 'up' : ''}" style="background:var(--field)">${ICON.chev}</span></span>
         </button>
-        ${U.workOpen ? `<div class="chips">${chips}</div>${other}` : ''}
+        ${U.workOpen ? `<div class="chips${rv('work')}">${chips}</div>${other}` : ''}
       </section>
       <section class="sec col">
         <div class="between">
           <button class="toggle-head" data-a="toggleFood" aria-expanded="${U.foodOpen}"><h2>Food</h2><span class="chev ${U.foodOpen ? 'up' : ''}">${ICON.chev}</span></button>
           <a href="#add" class="btn sm primary">${ICON.plus}Add food</a>
         </div>
-        ${U.foodOpen ? `<div class="list">${foods || '<div class="empty">No food logged for this day yet.</div>'}</div>`
+        ${U.foodOpen ? `<div class="list${rv('food')}">${foods || '<div class="empty">No food logged for this day yet.</div>'}</div>`
           : `<button data-a="toggleFood" class="card between" style="border:0;color:var(--soft);padding:16px;font-weight:700;font-size:15px;width:100%"><span>${d.foods.length} ${d.foods.length === 1 ? 'item' : 'items'} · ${fmt(t.kcal)} kcal</span><span class="mute" style="font-weight:600">Show</span></button>`}
       </section>
       <section class="grid2 sec">
@@ -294,7 +296,7 @@
     }
     const log = all.slice().reverse();
     return `<header class="between"><h1>Weight</h1><button class="btn sm primary" data-a="toggleLog" aria-expanded="${U.logOpen}">${ICON.plus}Log weight</button></header>
-      ${U.logOpen ? `<section class="card col" style="margin-top:12px;padding:14px">
+      ${U.logOpen ? `<section class="card col${rv('log')}" style="margin-top:12px;padding:14px">
         <label for="newkg" class="b" style="font-size:14px">Weight for ${dayLabel(U.date) === 'Today' ? 'today' : long(U.date)}</label>
         <div class="row" style="gap:8px"><input id="newkg" class="field" inputmode="decimal" data-in="newKg" value="${esc(U.newKg)}" placeholder="e.g. 78.2" style="font-size:18px;font-weight:700"><span class="mute b">kg</span><button class="btn primary" data-a="saveKg">Save</button></div>
         <span class="small" style="color:${U.kgErr ? '#F87171' : '#8B8D97'}">${U.kgErr ? 'Enter a weight between 30 and 300 kg.' : 'Saving again the same day replaces that day’s entry.'}</span></section>` : ''}
@@ -309,7 +311,7 @@
       </section>
       <section class="sec col">
         <button class="toggle-head" data-a="toggleIns" aria-expanded="${U.insOpen}" style="align-self:flex-start"><h2>Weigh-ins</h2><span class="chev ${U.insOpen ? 'up' : ''}">${ICON.chev}</span></button>
-        ${U.insOpen ? `<div class="list">${log.map(x => `<div class="item"><span class="grow mute" style="font-weight:600">${short(x.k)}${x.k.slice(0, 4) !== t.slice(0, 4) ? ', ' + x.k.slice(0, 4) : ''}</span><span class="b" style="font-size:17px">${x.w.toFixed(1)} kg</span><button class="icon-btn clear" data-a="delWeight" data-k="${x.k}" aria-label="Delete weigh-in ${short(x.k)}">${ICON.trash}</button></div>`).join('') || '<div class="empty">No weigh-ins yet.</div>'}</div>`
+        ${U.insOpen ? `<div class="list${rv('ins')}">${log.map(x => `<div class="item"><span class="grow mute" style="font-weight:600">${short(x.k)}${x.k.slice(0, 4) !== t.slice(0, 4) ? ', ' + x.k.slice(0, 4) : ''}</span><span class="b" style="font-size:17px">${x.w.toFixed(1)} kg</span><button class="icon-btn clear" data-a="delWeight" data-k="${x.k}" aria-label="Delete weigh-in ${short(x.k)}">${ICON.trash}</button></div>`).join('') || '<div class="empty">No weigh-ins yet.</div>'}</div>`
           : `<button data-a="toggleIns" class="card between" style="border:0;color:var(--soft);padding:16px;font-weight:700;font-size:15px;width:100%"><span>${log.length} ${log.length === 1 ? 'weigh-in' : 'weigh-ins'}${log.length ? ' · latest ' + short(log[0].k) : ''}</span><span class="mute" style="font-weight:600">Show</span></button>`}
       </section>`;
   }
@@ -333,7 +335,7 @@
       </section>
       <section class="col" style="margin-top:12px;gap:8px">
         ${plan.map(p => `<div class="card row" style="padding:6px;border-radius:20px;gap:4px">
-          <button data-a="toggleTask" data-id="${p.id}" aria-pressed="${p.done}" aria-label="${p.done ? 'Mark as not done' : 'Mark as done'}: ${esc(p.name)}" style="width:48px;height:48px;border:0;background:none;display:flex;align-items:center;justify-content:center"><span class="check ${p.done ? 'on' : ''}">${p.done ? ICON.check : ''}</span></button>
+          <button data-a="toggleTask" data-id="${p.id}" aria-pressed="${p.done}" aria-label="${p.done ? 'Mark as not done' : 'Mark as done'}: ${esc(p.name)}" style="width:48px;height:48px;border:0;background:none;display:flex;align-items:center;justify-content:center"><span class="check ${p.done ? 'on' : ''}${U.popId === p.id ? ' pop' : ''}">${p.done ? ICON.check : ''}</span></button>
           <span class="grow col" style="gap:2px"><span style="font-weight:700" class="${p.done ? 'done-text' : ''}">${esc(p.name)}</span><span class="small mute" style="font-weight:600">${p.time ? 'at ' + p.time : 'no time'}</span></span>
           <button class="icon-btn clear" data-a="delTask" data-id="${p.id}" aria-label="Remove ${esc(p.name)}">${ICON.x}</button></div>`).join('') || '<div class="card empty">No plans for this day.</div>'}
       </section>
@@ -432,8 +434,8 @@
             <span class="between" style="width:100%"><span style="font-size:18px;font-weight:800">${esc(g.name)}</span><span style="font-size:22px;font-weight:800;color:#22C55E">${pct}%</span></span>
             <span class="bar" style="height:10px;width:100%;display:block"><span style="width:${pct}%;background:#22C55E"></span></span>
             <span class="small mute b" style="font-weight:600">${done} / ${g.steps.length} steps done</span></button>
-          ${open ? `<div class="col" style="gap:0;border-top:1px solid var(--line);padding-top:6px">
-            ${g.steps.map(s => `<button data-a="toggleStep" data-g="${g.id}" data-s="${s.id}" aria-pressed="${s.done}" style="border:0;background:none;color:var(--ink);display:flex;align-items:center;gap:12px;min-height:44px;text-align:left;padding:4px 0"><span class="check ${s.done ? 'on' : ''}" style="width:24px;height:24px;border-radius:8px">${s.done ? ICON.check : ''}</span><span style="font-weight:600" class="${s.done ? 'done-text' : ''}">${esc(s.name)}</span></button>`).join('')}
+          ${open ? `<div class="col${rv('g' + g.id)}" style="gap:0;border-top:1px solid var(--line);padding-top:6px">
+            ${g.steps.map(s => `<button data-a="toggleStep" data-g="${g.id}" data-s="${s.id}" aria-pressed="${s.done}" style="border:0;background:none;color:var(--ink);display:flex;align-items:center;gap:12px;min-height:44px;text-align:left;padding:4px 0"><span class="check ${s.done ? 'on' : ''}${U.popId === s.id ? ' pop' : ''}" style="width:24px;height:24px;border-radius:8px">${s.done ? ICON.check : ''}</span><span style="font-weight:600" class="${s.done ? 'done-text' : ''}">${esc(s.name)}</span></button>`).join('')}
             <div class="row" style="gap:8px;margin-top:6px"><input class="field" style="height:44px" aria-label="New step for ${esc(g.name)}" data-in="step" data-g="${g.id}" value="${esc(U.stepDraft[g.id] || '')}" placeholder="New step" maxlength="80"><button class="btn sm" data-a="addStep" data-g="${g.id}">Add</button></div>
             <button class="btn sm danger" data-a="delGoal" data-g="${g.id}" style="margin-top:10px;align-self:flex-start">Delete goal</button>
           </div>` : ''}
@@ -495,7 +497,7 @@
         <label class="btn" style="cursor:pointer;position:relative"><input type="file" accept="application/json,.json" class="vh" data-file="restore" aria-label="Restore from backup file">Restore from backup</label>
         <span class="small mute">${S.lastBackup ? 'Last backup: ' + long(S.lastBackup) : 'No backup yet'}</span>
         <button class="btn sm danger" data-a="wipe" style="align-self:flex-start">Delete all data</button></section>
-      <p class="note">GRND · version 1.0</p>`;
+      <p class="note">GRND · version 1.1</p>`;
   }
 
   function vOnboard() {
@@ -542,13 +544,16 @@
     const a = document.activeElement, fid = a && a.id, sel = a && 'selectionStart' in a ? [a.selectionStart, a.selectionEnd] : null;
     const onb = !S.onboarded;
     document.body.classList.toggle('no-nav', onb);
+    if (U.modal && toastEl.className === 'show' && !toastUndo) toastEl.className = '';
     app.innerHTML = (onb ? vOnboard() : (VIEWS[U.route] || vToday)() + nav()) + vModal();
+    if (U.enterNow) { app.classList.remove('enter'); void app.offsetWidth; app.classList.add('enter'); clearTimeout(render.t); render.t = setTimeout(() => app.classList.remove('enter'), 900); }
+    U.enterNow = false; U.jo = null; U.popId = null;
     if (fid) { const el = document.getElementById(fid); if (el) { el.focus({ preventScroll: true }); if (sel && el.setSelectionRange && el.type !== 'number') try { el.setSelectionRange(sel[0], sel[1]); } catch (e) { } } }
   }
   function go() {
     const r = (location.hash || '#today').slice(1);
     const nr = VIEWS[r] ? r : 'today';
-    if (nr !== U.route) { U.route = nr; window.scrollTo(0, 0); }
+    if (nr !== U.route) { U.route = nr; U.enterNow = true; window.scrollTo(0, 0); }
     if (nr === 'settings') U.sg = null;
     render();
   }
@@ -575,16 +580,17 @@
   const A = {
     undo() { const f = toastUndo; toastEl.className = ''; toastUndo = null; f && f(); },
     closeModal() { U.modal = null; render(); },
-    shiftDay(d) { U.date = addDays(U.date, +d.d); U.otherOpen = false; U.tw = ''; render(); },
-    toggleCal() { U.calOpen = !U.calOpen; U.calMonth = U.date.slice(0, 7); render(); },
+    shiftDay(d) { U.enterNow = true; U.date = addDays(U.date, +d.d); U.otherOpen = false; U.tw = ''; render(); },
+    toggleCal() { U.calOpen = !U.calOpen; if (U.calOpen) U.jo = 'cal'; U.calMonth = U.date.slice(0, 7); render(); },
     calMonth(d) { const [y, m] = (U.calMonth || U.date.slice(0, 7)).split('-').map(Number); const n = new Date(y, m - 1 + +d.d, 1); U.calMonth = n.getFullYear() + '-' + pad(n.getMonth() + 1); render(); },
-    pickDate(d) { U.date = d.k; U.calOpen = false; U.otherOpen = false; render(); },
+    pickDate(d) { U.enterNow = true; U.date = d.k; U.calOpen = false; U.otherOpen = false; render(); },
     goToday() { U.date = todayKey(); U.calOpen = false; render(); },
-    toggleWork() { U.workOpen = !U.workOpen; render(); },
-    toggleFood() { U.foodOpen = !U.foodOpen; render(); },
+    toggleWork() { U.workOpen = !U.workOpen; if (U.workOpen) U.jo = 'work'; render(); },
+    toggleFood() { U.foodOpen = !U.foodOpen; if (U.foodOpen) U.jo = 'food'; render(); },
     toggleAct(d) {
       const k = U.date, dd = day(k), a = d.act, on = dd.acts.includes(a);
-      if (a === 'other' && !on) { U.otherOpen = !U.otherOpen; U.otherDraft = ''; U.otherColor = 0; render(); return; }
+      buzz();
+      if (a === 'other' && !on) { U.otherOpen = !U.otherOpen; if (U.otherOpen) U.jo = 'other'; U.otherDraft = ''; U.otherColor = 0; render(); return; }
       dd.acts = on ? dd.acts.filter(x => x !== a) : a === 'rest' ? ['rest'] : [...dd.acts.filter(x => x !== 'rest'), a];
       if (a === 'rest' && !on) dd.other = null;
       if (a === 'other' && on) dd.other = null;
@@ -611,21 +617,21 @@
       if (nf.fav && !S.saved.some(s => s.name.toLowerCase() === f.name.toLowerCase())) S.saved.unshift({ id: uid(), ...f });
       U.nf = { name: '', kcal: '', p: '', c: '', f: '', fav: true }; U.addTab = 'saved'; save(); toast(f.name + ' added'); location.hash = '#today';
     },
-    toggleLog() { U.logOpen = !U.logOpen; U.kgErr = false; render(); if (U.logOpen) document.getElementById('newkg')?.focus(); },
+    toggleLog() { U.logOpen = !U.logOpen; if (U.logOpen) U.jo = 'log'; U.kgErr = false; render(); if (U.logOpen) document.getElementById('newkg')?.focus(); },
     saveKg() { const v = num(U.newKg); if (!(v >= 30 && v <= 300)) { U.kgErr = true; render(); return; } day(U.date).weight = r1(v); U.newKg = ''; U.logOpen = false; U.kgErr = false; commit(); toast('Weight saved'); },
-    wPer(d) { U.wPer = d.p; render(); },
-    toggleIns() { U.insOpen = !U.insOpen; render(); },
+    wPer(d) { U.wPer = d.p; U.enterNow = true; render(); },
+    toggleIns() { U.insOpen = !U.insOpen; if (U.insOpen) U.jo = 'ins'; render(); },
     delWeight(d) { const dd = day(d.k), w = dd.weight; dd.weight = null; commit(); toast('Weigh-in ' + short(d.k) + ' removed', () => { day(d.k).weight = w; commit(); }); },
-    planDay(d) { U.planDay = d.k; render(); },
+    planDay(d) { U.planDay = d.k; U.enterNow = true; render(); },
     planWeek(d) { U.planDay = addDays(U.planDay, +d.d); render(); },
-    toggleTask(d) { const p = day(U.planDay).plan, t = p.find(x => x.id === d.id); t.done = !t.done; commit(); if (t.done && p.every(x => x.done)) confetti(); },
+    toggleTask(d) { const p = day(U.planDay).plan, t = p.find(x => x.id === d.id); t.done = !t.done; U.popId = t.id; buzz(); commit(); if (t.done && p.every(x => x.done)) confetti(); },
     delTask(d) { const p = day(U.planDay).plan, i = p.findIndex(x => x.id === d.id); removeWithUndo(p, i, p[i].name); },
     addTask() { const n = U.newTask.trim(); if (!n) { document.getElementById('task')?.focus(); return; } day(U.planDay).plan.push({ id: uid(), name: n, time: U.newTime || '', done: false }); U.newTask = ''; U.newTime = ''; commit(); },
-    hPer(d) { U.hPer = d.p; render(); },
+    hPer(d) { U.hPer = d.p; U.enterNow = true; render(); },
     toggleBad(d) { const dd = day(d.k); dd.bad = !dd.bad; commit(); },
     gPer(d) { U.gPer = d.p; render(); },
-    openGoal(d) { U.openGoals[d.id] = !U.openGoals[d.id]; render(); },
-    toggleStep(d) { const g = S.goalsList[U.gPer].find(x => x.id === d.g), s = g.steps.find(x => x.id === d.s); s.done = !s.done; commit(); if (s.done && g.steps.every(x => x.done)) confetti(); },
+    openGoal(d) { U.openGoals[d.id] = !U.openGoals[d.id]; if (U.openGoals[d.id]) U.jo = 'g' + d.id; render(); },
+    toggleStep(d) { const g = S.goalsList[U.gPer].find(x => x.id === d.g), s = g.steps.find(x => x.id === d.s); s.done = !s.done; U.popId = s.id; buzz(); commit(); if (s.done && g.steps.every(x => x.done)) confetti(); },
     addStep(d) { const t = (U.stepDraft[d.g] || '').trim(); if (!t) return; S.goalsList[U.gPer].find(x => x.id === d.g).steps.push({ id: uid(), name: t, done: false }); U.stepDraft[d.g] = ''; commit(); },
     delGoal(d) { const l = S.goalsList[U.gPer], i = l.findIndex(x => x.id === d.g); removeWithUndo(l, i, l[i].name); },
     addGoal() { const t = U.newGoal.trim(); if (!t) { document.getElementById('newgoal')?.focus(); return; } const id = uid(); S.goalsList[U.gPer].push({ id, name: t, steps: [] }); U.openGoals[id] = true; U.newGoal = ''; commit(); },
@@ -739,6 +745,8 @@
 
   /* ---------- boot ---------- */
   go();
+  const splash = document.getElementById('splash');
+  if (splash) { const wait = Math.max(0, 750 - performance.now()); setTimeout(() => { splash.classList.add('hide'); U.enterNow = true; render(); setTimeout(() => splash.remove(), 500); }, wait); }
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && U.route === 'today' && U.date !== todayKey() && !U.calOpen) { /* keep chosen day */ } });
 })();
